@@ -1,0 +1,1 @@
+{"root":["./src/app.tsx","./src/main.tsx","./src/types.ts","./src/api/client.ts","./src/components/opticalscannermodal.tsx","./src/components/parentportal.tsx","./src/components/reportdetailview.tsx","./src/components/studentportal.tsx","./src/components/teacherportal.tsx","./src/utils/omrscanner.ts"],"version":"5.9.3"}

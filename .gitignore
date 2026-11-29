@@ -1,0 +1,17 @@
+# Created by 11Hopem
+# Copyright (c) 2026 11Hopem. All rights reserved.
+
+node_modules/
+dist/
+build/
+.env
+.env.*
+!.env.example
+*.sqlite
+*.db
+*.log
+coverage/
+uploads/
+.DS_Store
+.vscode/
+.idea/
