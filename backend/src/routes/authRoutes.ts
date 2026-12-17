@@ -72,7 +72,7 @@ export function createAuthRoutes(db: DatabaseSync, jwtSecret: string): Router {
       res.status(400).json({ error: 'Email, password, fullName, and role are required.' });
       return;
     }
-    if (!['teacher', 'student', 'parent'].includes(role)) {
+    if (!['admin', 'student', 'parent'].includes(role)) {
       res.status(400).json({ error: 'Invalid role specified.' });
       return;
     }

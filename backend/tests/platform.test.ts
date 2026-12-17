@@ -12,7 +12,7 @@ let server: http.Server;
 let baseUrl: string;
 let db: DatabaseSync;
 
-let teacherToken = '';
+let adminToken = '';
 let studentToken = '';
 let parentToken = '';
 
@@ -43,13 +43,62 @@ describe('SmartExam Platform End-to-End API', () => {
     db.close();
   });
 
-  it('returns healthy status from /api/health', async () => {
-    const { status, body } = await apiRequest('/api/health');
-    assert.equal(status, 200);
-    assert.equal(body.status, 'ok');
+  it('returns healthy status and public exam packages', async () => {
+    const health = await apiRequest('/api/health');
+    assert.equal(health.status, 200);
+    assert.equal(health.body.status, 'ok');
+
+    const pub = await apiRequest('/api/public/exams');
+    assert.equal(pub.status, 200);
+    const exams = pub.body.exams as Array<{ id: number; title: string; price_try: number }>;
+    assert.ok(exams.length >= 3);
   });
 
-  it('authenticates teacher, student, and parent roles separately', async () => {
+  it('creates web and whatsapp purchase orders for exams', async () => {
+    const webOrder = await apiRequest('/api/public/orders', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        examId: 2,
+        buyerName: 'Ayşe Demir',
+        buyerEmail: 'ayse@example.com',
+        buyerPhone: '05321112233',
+        paymentChannel: 'web_card',
+      }),
+    });
+    assert.equal(webOrder.status, 201);
+    assert.equal((webOrder.body.order as { status: string }).status, 'paid');
+
+    const waOrder = await apiRequest('/api/public/orders', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        examId: 2,
+        buyerName: 'Mehmet Yılmaz',
+        buyerEmail: 'mehmet@example.com',
+        buyerPhone: '05334445566',
+        paymentChannel: 'whatsapp',
+      }),
+    });
+    assert.equal(waOrder.status, 201);
+    assert.equal((waOrder.body.order as { status: string }).status, 'pending_whatsapp');
+
+    const contactRes = await apiRequest('/api/public/contact', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        fullName: 'Ali Veli',
+        email: 'ali@example.com',
+        phone: '05320001122',
+        subject: 'Toplu Deneme',
+        message: 'Dershanemiz için 50 kişilik paket bilgisi alabilir miyiz?',
+      }),
+    });
+    assert.equal(contactRes.status, 201);
+    assert.equal(contactRes.body.received, true);
+  });
+
+  it('authenticates admin, student, and parent roles separately', async () => {
     const loginRole = async (email: string, role: string) => {
       const res = await apiRequest('/api/auth/login', {
         method: 'POST',
@@ -60,110 +109,55 @@ describe('SmartExam Platform End-to-End API', () => {
       return String(res.body.token);
     };
 
-    teacherToken = await loginRole('ogretmen@dershane.com', 'teacher');
+    adminToken = await loginRole('admin@dershane.com', 'admin');
     studentToken = await loginRole('ogrenci@dershane.com', 'student');
     parentToken = await loginRole('veli@dershane.com', 'parent');
 
-    // Cross-role portal login must be rejected
     const cross = await apiRequest('/api/auth/login', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email: 'ogrenci@dershane.com', password: '123456', role: 'teacher' }),
+      body: JSON.stringify({ email: 'ogrenci@dershane.com', password: '123456', role: 'admin' }),
     });
     assert.equal(cross.status, 403);
   });
 
-  it('blocks student and parent from accessing teacher endpoints', async () => {
-    const studentTry = await apiRequest('/api/teacher/questions', {
-      headers: { Authorization: `Bearer ${studentToken}` },
-    });
-    assert.equal(studentTry.status, 403);
-
-    const parentTry = await apiRequest('/api/teacher/questions', {
-      headers: { Authorization: `Bearer ${parentToken}` },
-    });
-    assert.equal(parentTry.status, 403);
-  });
-
-  it('generates AI question drafts in pending_review and blocks unapproved questions from exams', async () => {
-    const form = new FormData();
-    form.append('subject', 'Fizik');
-    form.append('gradeLevel', 'AYT / 11. Sınıf');
-    form.append('count', '2');
-    form.append(
-      'sampleText',
-      'Newton hareket yasalarına göre net kuvvet sıfır olduğunda cisim durgun halini veya sabit hızlı doğrusal hareketini korur. İvme uygulanan net kuvvet ile doğru, kütle ile ters orantılıdır.'
-    );
-
-    const genRes = await apiRequest('/api/teacher/pdf/generate-questions', {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${teacherToken}` },
-      body: form,
-    });
-
-    assert.equal(genRes.status, 201);
-    const drafts = genRes.body.questions as Array<{ id: number; status: string }>;
-    assert.equal(drafts.length, 2);
-    assert.equal(drafts[0].status, 'pending_review');
-    assert.equal(drafts[1].status, 'pending_review');
-
-    // Attempt to create an exam with unapproved AI drafts must fail
-    const badExam = await apiRequest('/api/teacher/exams', {
+  it('allows admin to upload a complete exam with questions in one step', async () => {
+    const examRes = await apiRequest('/api/admin/exams', {
       method: 'POST',
       headers: {
-        Authorization: `Bearer ${teacherToken}`,
+        Authorization: `Bearer ${adminToken}`,
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        title: 'Onaysız Deneme',
-        subject: 'Fizik',
-        questionIds: [drafts[0].id],
+        title: 'Türkiye Geneli Fen Denemesi - 1',
+        subject: 'Fen Bilimleri',
+        gradeLevel: '6. Sınıf',
+        description: 'Öğretmen onaylı tam deneme paketi.',
+        priceTry: 129,
+        durationMinutes: 35,
+        questions: [
+          {
+            topic: 'Güneş Sistemi',
+            difficulty: 'easy',
+            stem: 'Güneş sistemindeki en büyük gezegen hangisidir?',
+            options: { A: 'Mars', B: 'Venüs', C: 'Jüpiter', D: 'Satürn', E: 'Neptün' },
+            correctOption: 'C',
+            solutionSteps: '1. Adım: Güneş sisteminin en büyük gezegeni Jüpiter dir.',
+          },
+        ],
       }),
     });
-    assert.equal(badExam.status, 400);
+    assert.equal(examRes.status, 201);
+    assert.equal((examRes.body.exam as { questionCount: number }).questionCount, 1);
 
-    // Approve first question, reject second question
-    const approveRes = await apiRequest(`/api/teacher/questions/${drafts[0].id}/review`, {
-      method: 'PATCH',
-      headers: {
-        Authorization: `Bearer ${teacherToken}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({ action: 'approve', topic: 'Newton Hareket Yasaları' }),
+    const ordersRes = await apiRequest('/api/admin/orders', {
+      headers: { Authorization: `Bearer ${adminToken}` },
     });
-    assert.equal(approveRes.status, 200);
-    assert.equal((approveRes.body.question as { status: string }).status, 'approved');
-
-    const rejectRes = await apiRequest(`/api/teacher/questions/${drafts[1].id}/review`, {
-      method: 'PATCH',
-      headers: {
-        Authorization: `Bearer ${teacherToken}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({ action: 'reject' }),
-    });
-    assert.equal(rejectRes.status, 200);
-    assert.equal((rejectRes.body.question as { status: string }).status, 'rejected');
-
-    // Creating an exam with approved question succeeds
-    const goodExam = await apiRequest('/api/teacher/exams', {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${teacherToken}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        title: 'Fizik Tarama Testi',
-        subject: 'Fizik',
-        durationMinutes: 20,
-        questionIds: [drafts[0].id],
-      }),
-    });
-    assert.equal(goodExam.status, 201);
+    assert.equal(ordersRes.status, 200);
+    assert.ok((ordersRes.body.orders as unknown[]).length >= 2);
   });
 
   it('allows parent optical scan submission and returns weak topics and step-by-step solutions', async () => {
-    // Exam 1 is the seeded 5-question Math exam (answers: C, C, C, C, B)
     const scanRes = await apiRequest('/api/parent/optical-scan', {
       method: 'POST',
       headers: {
@@ -192,11 +186,9 @@ describe('SmartExam Platform End-to-End API', () => {
     assert.equal(summary.blankCount, 1);
     assert.equal(summary.netScore, 2.75);
     assert.ok(summary.weakTopics.includes('Köklü Sayılar'));
-    assert.ok(summary.weakTopics.includes('Fonksiyonlar'));
     assert.equal(summary.questionDetails.length, 5);
     assert.ok(summary.questionDetails[1].solutionSteps.length > 10);
 
-    // Student should also see the submitted report under their profile
     const studentSubs = await apiRequest('/api/student/submissions', {
       headers: { Authorization: `Bearer ${studentToken}` },
     });

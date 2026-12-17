@@ -1,0 +1,11 @@
+# Created by 11Hopem
+# Copyright (c) 2026 11Hopem. All rights reserved.
+
+name = "akilli-sinav-platformu"
+compatibility_date = "2026-01-01"
+pages_build_output_dir = "dist"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "akilli-sinav-db"
+database_id = "22874031-ff39-4538-aeef-31e03a8386ca"

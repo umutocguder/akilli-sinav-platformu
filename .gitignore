@@ -4,6 +4,8 @@
 node_modules/
 dist/
 build/
+.wrangler/
+.taste-skill/
 .env
 .env.*
 !.env.example

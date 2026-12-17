@@ -2,9 +2,8 @@
 // Copyright (c) 2026 11Hopem. All rights reserved.
 // Licensed under 11Hopem Proprietary License.
 
-export type UserRole = 'teacher' | 'student' | 'parent';
+export type UserRole = 'admin' | 'student' | 'parent';
 export type OptionKey = 'A' | 'B' | 'C' | 'D' | 'E';
-export type QuestionStatus = 'pending_review' | 'approved' | 'rejected';
 
 export interface AuthUser {
   id: number;
@@ -15,29 +14,40 @@ export interface AuthUser {
   linkedStudentId?: number | null;
 }
 
-export interface QuestionItem {
-  id: number;
-  sourceDocumentId: number | null;
-  subject: string;
-  topic: string;
-  difficulty: 'easy' | 'medium' | 'hard';
-  stem: string;
-  options: Record<OptionKey, string>;
-  correctOption: OptionKey;
-  solutionSteps: string;
-  status: QuestionStatus;
-  aiGenerated: boolean;
-  createdAt: string;
-  reviewedAt: string | null;
-}
-
 export interface ExamSummary {
   id: number;
   title: string;
   subject: string;
+  grade_level?: string;
+  description?: string | null;
+  price_try: number;
   duration_minutes: number;
   wrong_penalty_ratio: number;
   question_count: number;
+  created_at: string;
+}
+
+export interface ExamOrderItem {
+  id: number;
+  order_code: string;
+  exam_id: number;
+  exam_title: string;
+  buyer_name: string;
+  buyer_email: string;
+  buyer_phone: string;
+  payment_channel: 'web_card' | 'whatsapp';
+  amount_try: number;
+  status: 'paid' | 'pending_whatsapp';
+  created_at: string;
+}
+
+export interface ContactMessageItem {
+  id: number;
+  full_name: string;
+  email: string;
+  phone: string | null;
+  subject: string;
+  message: string;
   created_at: string;
 }
 
