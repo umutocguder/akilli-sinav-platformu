@@ -2,19 +2,11 @@
 
 ![Logo](frontend/public/favicon.svg)
 
-![Build](https://img.shields.io/badge/build-passing-brightgreen)
-![Tests](https://img.shields.io/badge/tests-100%25-brightgreen)
-![Node](https://img.shields.io/badge/Node.js-26-blue)
-![React](https://img.shields.io/badge/React-19-61DAFB)
-
 ## Vizyon ve Amaç
 **AkıllıSınav**, dershane ve eğitim kurumları için geliştirilmiş; Doping Hafıza ve Kunduz benzeri modern bir soru üretimi, öğretmen onaylı havuz, online sınav çözme ve kamera destekli optik okuma platformudur.
 
 ## Proje Künyesi ve Bağlantılar
-- **Proje Dizini:** `/Users/umut/mycodespaces/akilli-sinav-platformu`
-- **Antigravity Proje Kimliği:** `e7a9c4b2-11f0-4a8e-9b3d-5c2e8a4f1029`
 - **GitHub Deposu (Private):** `https://github.com/umutocguder/akilli-sinav-platformu`
-- **Geliştirici:** [11Hopem](https://11hopem.com)
 
 ## Temel Fonksiyonlar ve 3 Ayrı Portal
 1. **Öğretmen Portalı (`ogretmen@dershane.com` / `123456`):**

@@ -11,11 +11,14 @@ Full-stack approved question pool, exam publishing, online exam solving, and opt
 ## Core Domain Rules
 1. **Single Admin & Approved-Only Question Pool:** There is no AI question generation and no teacher review queue. A single `admin` portal directly creates, edits, and manages approved questions (`status = 'approved'`) and publishes exams.
 2. **Role Isolation:** Separate portals and RBAC checks for `admin`, `student`, and `parent` roles.
-3. **100% English Code Standard:** All code, identifiers, comments, logs, API routes, error messages, and tests must be written in English. UI copy may be localized in Turkish.
-4. **11Hopem Standard:** Include `Created by 11Hopem` header in every source file and `https://11hopem.com` footer link in the UI. Zero Vercel references.
+3. **11Hopem Standard:** Include `Created by 11Hopem` header in every source file and `https://11hopem.com` footer link in the UI. Zero Vercel references.
 
 ## Commands
 - Backend tests: `cd backend && npm test`
 - Backend dev: `cd backend && npm run dev`
 - Frontend build: `cd frontend && npm run build`
 - Frontend dev: `cd frontend && npm run dev`
+
+## Shared rules
+Language, tests, signature, branches, commits, publishing and security follow the shared rules: read `/Users/umut/AGENTS.md` first.
+Work on `dev`; `master` is only for shipped versions: `/Users/umut/ai-context/kurallar/git-ve-yayin.md`.
