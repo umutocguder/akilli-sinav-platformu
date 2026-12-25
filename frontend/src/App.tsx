@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { apiFetch } from './api/client';
 import type { AuthUser, ExamSummary, UserRole } from './types';
+import { HopemLogo } from './components/HopemLogo';
 import { AdminPortal } from './components/AdminPortal';
 import { StudentPortal } from './components/StudentPortal';
 import { ParentPortal } from './components/ParentPortal';
@@ -771,9 +772,9 @@ export default function App() {
                 href="https://11hopem.com"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="font-bold text-[#fe7141] underline underline-offset-4 hover:text-white"
+                className="inline-flex items-center gap-2 py-2 hover:text-white"
               >
-                Created by 11Hopem
+                Created by <HopemLogo ground="dark" />
               </a>
             </div>
           </div>

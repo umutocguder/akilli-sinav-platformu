@@ -46,4 +46,6 @@ npm run dev
 ```
 
 ---
-Created by [11Hopem](https://11hopem.com) — Copyright © 2026 11Hopem. All rights reserved.
+<a href="https://11hopem.com"><picture><source media="(prefers-color-scheme: dark)" srcset="frontend/public/11hopem-on-dark.svg"><img src="frontend/public/11hopem-on-light.svg" alt="11Hopem" width="194"></picture></a>
+
+Copyright © 2026 11Hopem. All rights reserved.
